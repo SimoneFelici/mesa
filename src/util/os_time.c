@@ -101,7 +101,7 @@ os_time_sleep(int64_t usecs)
        */
       HANDLE timer = CreateWaitableTimerExW(NULL, NULL,
                                             CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
-                                            TIMER_ALL_ACCESS);
+                                            SYNCHRONIZE | TIMER_MODIFY_STATE);
       if (timer) {
          LARGE_INTEGER due;
          due.QuadPart = -usecs * 10;
