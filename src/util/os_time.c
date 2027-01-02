@@ -99,15 +99,17 @@ os_time_sleep(int64_t usecs)
       /* Sleep() waits for the next tick of the system timer,
        * we can avoid that by using a high res timer
        */
-      HANDLE timer = CreateWaitableTimerExW(NULL, NULL,
-                                            CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
-                                            SYNCHRONIZE | TIMER_MODIFY_STATE);
+             static __declspec(thread) HANDLE timer;
+      if (!timer)
+         timer = CreateWaitableTimerExW(NULL, NULL,
+                                        CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                        SYNCHRONIZE | TIMER_MODIFY_STATE);
       if (timer) {
          LARGE_INTEGER due;
          due.QuadPart = -usecs * 10;
          bool slept = SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE) &&
                       WaitForSingleObject(timer, INFINITE) == WAIT_OBJECT_0;
-         CloseHandle(timer);
+         // CloseHandle(timer);
          if (slept)
             return;
       }
